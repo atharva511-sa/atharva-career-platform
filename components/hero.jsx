@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 
@@ -38,40 +37,33 @@ const HeroSection = () => {
             <br />
             Professional Success
           </h1>
+
           <p className="mx-auto max-w-[600px] text-muted-foreground md:text-xl">
             Advance your career with personalized guidance, interview prep, and
             AI-powered tools for job success.
           </p>
         </div>
-        <div className="flex justify-center space-x-4">
+
+        {/* Get Started Button Only */}
+        <div className="flex justify-center">
           <Link href="/dashboard">
             <Button size="lg" className="px-8">
               Get Started
             </Button>
           </Link>
-          <Link href="">
-            <Button size="lg" variant="outline" className="px-8">
-              Watch Demo
-            </Button>
-          </Link>
         </div>
+
+        {/* Hero Image */}
         <div className="hero-section flex flex-col items-center justify-center min-h-screen px-6 max-w-7xl mx-auto relative z-10">
-
-  {/* Hero Image with smooth animation */}
-  <div className="hero-image-wrapper">
-    <img
-      ref={imageRef}
-      src="/banner.jpeg"
-      alt="Hero Banner"
-      className={`hero-image ${scrolled ? "scrolled" : ""}`}
-    />
-  </div>
-
-  {/* Other hero text/content here */}
-</div>
-
-
-
+          <div className="hero-image-wrapper">
+            <img
+              ref={imageRef}
+              src="/banner.jpeg"
+              alt="Hero Banner"
+              className={`hero-image ${scrolled ? "scrolled" : ""}`}
+            />
+          </div>
+        </div>
 
       </div>
     </section>

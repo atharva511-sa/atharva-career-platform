@@ -1,9 +1,9 @@
-import { getIndustryInsights, getGlobalInsights, getGlobalTechStacks } from "@/actions/dashboard";
+import { getIndustryInsights } from "@/actions/dashboard";
 import { getUserOnboardingStatus } from "@/actions/user";
 import { redirect } from "next/navigation";
 import DashboardView from "./_components/dashboard-view";
 
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 
 const IndustryInsightsPage = async () => {
   const { isOnboarded } = await getUserOnboardingStatus();
@@ -12,22 +12,17 @@ const IndustryInsightsPage = async () => {
     redirect("/onboarding");
   }
 
-  const [insights, globalInsights, techStacks] = await Promise.all([
-    getIndustryInsights(),
-    getGlobalInsights(),
-    getGlobalTechStacks(),
-  ]);
+  const insights = await getIndustryInsights();
 
-  // Handle case where insights might be null
   if (!insights) {
     redirect("/onboarding");
   }
 
   return (
     <div className="container mx-auto">
-      <DashboardView insights={insights} globalInsights={globalInsights} techStacks={techStacks} />
+      <DashboardView insights={insights} />
     </div>
-  )
-}
+  );
+};
 
-export default IndustryInsightsPage
+export default IndustryInsightsPage;

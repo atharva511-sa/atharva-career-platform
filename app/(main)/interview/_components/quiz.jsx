@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
+import { useRouter } from "next/navigation"; // ✅ NEW
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -18,6 +19,8 @@ import useFetch from "@/hooks/use-fetch";
 import { BarLoader } from "react-spinners";
 
 export default function Quiz() {
+  const router = useRouter(); // ✅ NEW
+
   const [currentQuestion, setCurrentQuestion] = useState(0);
   const [answers, setAnswers] = useState([]);
   const [showExplanation, setShowExplanation] = useState(false);
@@ -114,11 +117,31 @@ export default function Quiz() {
     }
   };
 
+  // ✅ NEW FUNCTION (IMPORTANT FIX)
+  const handleStartQuiz = async () => {
+    try {
+      await generateQuizFn();
+    } catch (error) {
+      // 🔥 If user profile incomplete
+      if (
+        error.message?.includes("User not found") ||
+        error.message?.includes("Unauthorized") ||
+        error.message?.toLowerCase().includes("industry")
+      ) {
+        toast.error("Please complete your profile to generate personalized quiz");
+        router.push("/onboarding");
+        return;
+      }
+
+      toast.error(error.message || "Failed to generate quiz");
+    }
+  };
+
   if (generatingQuiz) {
     return <BarLoader className="mt-4" width={"100%"} color="gray" />;
   }
 
-  // Show results if quiz is completed
+  // Show results
   if (resultData) {
     return (
       <div className="mx-2">
@@ -127,6 +150,7 @@ export default function Quiz() {
     );
   }
 
+  // ✅ UPDATED BUTTON HERE
   if (!quizData) {
     return (
       <Card className="mx-2">
@@ -140,7 +164,7 @@ export default function Quiz() {
           </p>
         </CardContent>
         <CardFooter>
-          <Button onClick={generateQuizFn} className="w-full">
+          <Button onClick={handleStartQuiz} className="w-full">
             {generatingQuiz ? "Preparing..." : "Start Quiz"}
           </Button>
         </CardFooter>
@@ -159,6 +183,7 @@ export default function Quiz() {
       </CardHeader>
       <CardContent className="space-y-4">
         <p className="text-lg font-medium">{question.question}</p>
+
         <RadioGroup
           onValueChange={handleAnswer}
           value={answers[currentQuestion]}
@@ -185,6 +210,7 @@ export default function Quiz() {
           </div>
         )}
       </CardContent>
+
       <CardFooter className="flex justify-between">
         {!locked[currentQuestion] && (
           <Button
@@ -212,9 +238,6 @@ export default function Quiz() {
             disabled={savingResult}
             className="ml-auto"
           >
-            {savingResult && (
-              <BarLoader className="mt-4" width={"100%"} color="gray" />
-            )}
             {currentQuestion < quizData.length - 1
               ? "Next Question"
               : "Finish Quiz"}
